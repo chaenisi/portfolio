@@ -11,6 +11,22 @@
 
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- light / dark toggle (dark is the default) ---------- */
+  var themeBtn=document.getElementById('themeBtn'), themeLabel=document.getElementById('themeLabel'), themeColor=document.getElementById('themeColor');
+  function syncTheme(){
+    var light=document.documentElement.getAttribute('data-theme')==='light';
+    if(themeLabel)themeLabel.textContent=light?'Dark':'Light';
+    if(themeBtn)themeBtn.setAttribute('aria-label',light?'다크 모드로 보기':'라이트 모드로 보기');
+    if(themeColor)themeColor.setAttribute('content',light?'#f6f6f5':'#232323');
+  }
+  if(themeBtn)themeBtn.addEventListener('click',function(){
+    var light=document.documentElement.getAttribute('data-theme')!=='light';
+    if(light)document.documentElement.setAttribute('data-theme','light');else document.documentElement.removeAttribute('data-theme');
+    try{localStorage.setItem('theme',light?'light':'dark')}catch(e){}
+    syncTheme();
+  });
+  syncTheme();
+
   /* ---------- intro (Main only): split the quote into words, lock scroll until it finishes ---------- */
   var root=document.documentElement;
   var quote=document.querySelector('.home .quote');

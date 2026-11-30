@@ -1,7 +1,7 @@
 /* 송채은 Portfolio — style
    Layout: sticky text header; one view at a time (Home / About Me / Project / Contact).
    About Me holds sub-tabs (Profile, Comment, Record, Tools, Certificate); Project is a card board.
-   Achromatic dark theme; one typeface (Pretendard). */
+   Achromatic dark theme with a light version (header toggle); one typeface (Pretendard). */
 :root{
   --bg:#232323;
   --surface:#2c2c2c;
@@ -11,9 +11,34 @@
   --muted:#a6a6a6;
   --faint:#666666;
   --line:#3a3a3a;
+  --hover-line:#4a4a4a;
+  --chip-bg:#d9d9d9;
+  --chip-fg:#121212;
+  --chip-hover:#ececec;
+  --curtain-bg:#bfbfbf;
+  --curtain-fg:#1a1a1a;
   --f:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   color-scheme:dark;
 }
+/* light version (header toggle) */
+:root[data-theme="light"]{
+  --bg:#f6f6f5;
+  --surface:#ffffff;
+  --sunken:#ececeb;
+  --ink:#151515;
+  --text:#2a2a2a;
+  --muted:#6b6b6b;
+  --faint:#b3b3b3;
+  --line:#e3e3e1;
+  --hover-line:#c4c4c2;
+  --chip-bg:#1f1f1f;
+  --chip-fg:#f6f6f5;
+  --chip-hover:#3a3a3a;
+  --curtain-bg:#d6d6d4;
+  --curtain-fg:#151515;
+  color-scheme:light;
+}
+body,.top,.card,.rcard,.tile,.subtabs,.skill-group{transition:background-color .35s ease,border-color .35s ease,color .35s ease}
 
 *{box-sizing:border-box}
 body{margin:0;caret-color:transparent}
@@ -41,6 +66,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .top nav a{text-decoration:none;color:var(--muted);white-space:nowrap}
 .top nav a:hover,.top nav a.on{color:var(--ink)}
 .top nav a.on{font-weight:600}
+.top-right{display:flex;align-items:center;gap:22px}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:5px 11px 5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+.theme-btn:hover{color:var(--ink);border-color:var(--muted)}
+.theme-btn svg{width:14px;height:14px}
+.theme-btn .i-moon{display:none}
+:root[data-theme="light"] .theme-btn .i-moon{display:block}
+:root[data-theme="light"] .theme-btn .i-sun{display:none}
 
 /* ---------- home: quote on top, name left, photo centre, contact right ---------- */
 .home{min-height:calc(100svh - 140px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 40px;border-bottom:1px solid var(--line)}
@@ -107,7 +139,7 @@ html.intro [data-view="home"].active > .home-right{animation:slideInR .9s cubic-
 @keyframes slideInR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 
 /* page curtain */
-.curtain{position:fixed;inset:0;z-index:60;background:#bfbfbf;color:#1a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transform:translateY(100%);pointer-events:none;visibility:hidden}
+.curtain{position:fixed;inset:0;z-index:60;background:var(--curtain-bg);color:var(--curtain-fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transform:translateY(100%);pointer-events:none;visibility:hidden}
 .curtain.in,.curtain.out{visibility:visible;pointer-events:auto}
 .curtain.in{transform:translateY(0);transition:transform .6s cubic-bezier(.76,0,.24,1)}
 .curtain.out{transform:translateY(-100%);transition:transform .62s cubic-bezier(.76,0,.24,1)}
@@ -144,9 +176,9 @@ section > header p{font-size:14px;color:var(--muted);line-height:1.5}
 .lead-en{font-size:15.5px;color:var(--text);line-height:1.6}
 .keywords{display:flex;gap:6px 20px;flex-wrap:wrap;font-weight:600;color:var(--ink);margin-top:6px;font-size:15px}
 .keywords span::before{content:"#";color:var(--faint);margin-right:3px;font-weight:500}
-.review-btn{display:inline-flex;align-items:center;gap:10px;border:1px solid transparent;background:#d9d9d9;color:#121212;font-size:14px;font-weight:600;padding:10px 18px 10px 20px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.25);transition:border-color .2s;white-space:nowrap}
+.review-btn{display:inline-flex;align-items:center;gap:10px;border:1px solid transparent;background:var(--chip-bg);color:var(--chip-fg);font-size:14px;font-weight:600;padding:10px 18px 10px 20px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.25);transition:border-color .2s;white-space:nowrap}
 .review-btn span{font-size:18px;line-height:1;transition:transform .2s}
-.review-btn:hover{background:#ececec}
+.review-btn:hover{background:var(--chip-hover)}
 .review-btn:hover span{transform:translateX(3px)}
 /* record & certificate cards */
 .rgroups{display:flex;flex-direction:column;gap:10px}
@@ -231,7 +263,7 @@ section > header p{font-size:14px;color:var(--muted);line-height:1.5}
 .tile:hover{transform:translateY(-2px);border-color:var(--ink)}
 .tile::after{content:attr(data-name);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(4px);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 .tile:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
-.invert-dark{filter:invert(1) hue-rotate(180deg)}
+:root:not([data-theme="light"]) .invert-dark{filter:invert(1) hue-rotate(180deg)}
 
 /* ---------- project board ---------- */
 .board-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:-12px}
@@ -285,8 +317,8 @@ button.site-link{border:0;background:none;padding:0;cursor:pointer;font-family:i
 .acct-cancel,.acct-go{font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .acct-cancel{border:1px solid var(--line);background:none;color:var(--muted)}
 .acct-cancel:hover{color:var(--ink);border-color:var(--muted)}
-.acct-go{background:#d9d9d9;color:#121212;border:0}
-.acct-go:hover{background:#ececec}
+.acct-go{background:var(--chip-bg);color:var(--chip-fg);border:0}
+.acct-go:hover{background:var(--chip-hover)}
 /* project popup */
 .pop{border:0;padding:0;background:transparent;color:var(--text);max-width:calc(100% - 32px);max-height:calc(100% - 48px)}
 .pop::backdrop{background:rgba(10,10,10,.65);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -309,12 +341,12 @@ button.site-link{border:0;background:none;padding:0;cursor:pointer;font-family:i
 .pop-body li{position:relative;padding-left:16px;font-size:15.5px;line-height:1.65;color:var(--ink)}
 .pop-body li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
 .pop-body .names{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:8px}
-.toast{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom,0px));z-index:70;transform:translate(-50%,12px);max-width:calc(100% - 40px);background:#d9d9d9;color:#121212;font-size:14px;font-weight:600;padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px -12px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom,0px));z-index:70;transform:translate(-50%,12px);max-width:calc(100% - 40px);background:var(--chip-bg);color:var(--chip-fg);font-size:14px;font-weight:600;padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px -12px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .card{cursor:pointer}
 .card:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:12px}
 .card .thumb{transition:transform .35s cubic-bezier(.16,.84,.24,1),box-shadow .35s}
-.card:hover{border-color:#4a4a4a;transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.8)}
+.card:hover{border-color:var(--hover-line);transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.8)}
 .card:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .card-more{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;font-weight:500;color:var(--muted);display:flex;justify-content:space-between}
 .card-more::after{content:"↗"}
