@@ -117,8 +117,8 @@
     cards.forEach(function(c){
       var show=f==='all'||c.dataset.cat.split(' ').indexOf(f)>-1;
       c.hidden=!show;
-      c.classList.remove('pop');
-      if(show){c.style.setProperty('--i',n++);void c.offsetWidth;c.classList.add('pop')}
+      c.classList.remove('reveal');
+      if(show){c.style.setProperty('--i',n++);void c.offsetWidth;c.classList.add('reveal')}
     });
   })});
   cards.forEach(function(c,i){c.style.setProperty('--i',i)});
