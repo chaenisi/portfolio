@@ -1,5 +1,5 @@
 (function(){
-  /* ---------- copy phone / email ---------- */
+  /* ---------- copy email ---------- */
   document.querySelectorAll('.copy').forEach(function(btn){
     btn.addEventListener('click',function(){
       var el=document.getElementById(btn.dataset.copy), txt=el.textContent.trim();
