@@ -1,0 +1,7 @@
+# 원본 자료 (사이트 동작에 필요 없음)
+*.pdf
+
+# OS / 편집기
+.DS_Store
+Thumbs.db
+.vscode/

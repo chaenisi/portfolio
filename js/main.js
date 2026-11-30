@@ -1,0 +1,237 @@
+(function(){
+  /* ---------- copy phone / email ---------- */
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var el=document.getElementById(btn.dataset.copy), txt=el.textContent.trim();
+      var done=function(){btn.textContent='copied';setTimeout(function(){btn.textContent='copy'},1400)};
+      var fallback=function(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r)};
+      try{navigator.clipboard.writeText(txt).then(done,fallback)}catch(e){fallback()}
+    });
+  });
+
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- intro (Main only): split the quote into words, lock scroll until it finishes ---------- */
+  var root=document.documentElement;
+  var quote=document.querySelector('.home .quote');
+  if(quote){
+    quote.innerHTML=quote.textContent.trim().split(/\s+/).map(function(w,i){return '<span class="qw" style="--w:'+i+'">'+w+'</span>'}).join(' ');
+  }
+  var startHash=location.hash.slice(1);
+  if(!reduce&&(startHash===''||startHash==='home')){
+    root.classList.add('intro','intro-lock');
+    setTimeout(function(){root.classList.remove('intro-lock')},2800);
+  }
+
+  /* ---------- review button hover: swap the memoji ---------- */
+  var side=document.querySelector('.about-side'), rbtn=document.getElementById('openReviews');
+  if(side&&rbtn){
+    ['mouseenter','focus'].forEach(function(ev){rbtn.addEventListener(ev,function(){
+      if(ev==='focus'&&!rbtn.matches(':focus-visible'))return;
+      side.classList.add('peek');
+    })});
+    ['mouseleave','blur'].forEach(function(ev){rbtn.addEventListener(ev,function(){side.classList.remove('peek')})});
+  }
+
+  /* ---------- About Me sub-tabs (sliding pill + directional panel slide) ---------- */
+  var tabs=[].slice.call(document.querySelectorAll('.subtabs [role="tab"]'));
+  var tablist=document.querySelector('.subtabs');
+  var pill=null;
+  if(tablist){pill=document.createElement('span');pill.className='pill';pill.setAttribute('aria-hidden','true');tablist.insertBefore(pill,tablist.firstChild)}
+  var curTab=-1;
+  function movePill(tab){
+    if(!pill||!tab.offsetWidth)return;
+    pill.style.width=tab.offsetWidth+'px';
+    pill.style.transform='translateX('+tab.offsetLeft+'px)';
+  }
+  function selectTab(tab){
+    var idx=tabs.indexOf(tab), dir=idx>curTab?'from-right':'from-left';
+    tabs.forEach(function(t){
+      var on=t===tab;
+      t.setAttribute('aria-selected',on?'true':'false');
+      t.tabIndex=on?0:-1;
+      var panel=document.getElementById(t.getAttribute('aria-controls'));
+      panel.hidden=!on;
+      if(on&&curTab>-1){panel.classList.remove('from-left','from-right');void panel.offsetWidth;panel.classList.add(dir)}
+    });
+    curTab=idx;movePill(tab);
+  }
+  window.addEventListener('resize',function(){if(tabs[curTab])movePill(tabs[curTab])});
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){selectTab(t)});
+    t.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+      if(!d)return;
+      var n=tabs[(i+d+tabs.length)%tabs.length];selectTab(n);n.focus();e.preventDefault();
+    });
+  });
+  if(tabs.length)selectTab(tabs[0]);
+
+  /* ---------- reviews dialog ---------- */
+  var dlg=document.getElementById('reviews');
+  var openBtn=document.getElementById('openReviews');
+  if(dlg&&openBtn){
+    openBtn.addEventListener('click',function(){
+      if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+      document.body.style.overflow='hidden';
+    });
+    document.getElementById('closeReviews').addEventListener('click',function(){dlg.close()});
+    dlg.addEventListener('click',function(e){if(e.target===dlg||e.target.classList.contains('reviews-inner'))dlg.close()});
+    dlg.addEventListener('close',function(){
+      document.body.style.overflow='';
+      openBtn.focus({preventScroll:true});
+      var s=document.querySelector('.about-side');if(s)s.classList.remove('peek');
+    });
+  }
+
+  /* ---------- notice toast for links that cannot be opened ---------- */
+  var toast=document.getElementById('toast'), toastTimer;
+  document.querySelectorAll('[data-notice]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(!toast)return;
+      toast.textContent=b.dataset.notice;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(function(){toast.classList.remove('show')},2600);
+    });
+  });
+
+  /* ---------- test-account dialog shown before leaving for a project site ---------- */
+  document.querySelectorAll('[data-account]').forEach(function(b){
+    var d=document.getElementById(b.dataset.account);
+    if(!d)return;
+    b.addEventListener('click',function(){if(d.showModal)d.showModal();else d.setAttribute('open','')});
+    d.addEventListener('click',function(e){if(e.target===d||e.target.hasAttribute('data-close'))d.close()});
+    var go=d.querySelector('.acct-go');
+    if(go)go.addEventListener('click',function(){setTimeout(function(){d.close()},50)});
+    d.addEventListener('close',function(){b.focus({preventScroll:true})});
+  });
+
+  /* ---------- Project board: filter + expand all ---------- */
+  var fbtns=[].slice.call(document.querySelectorAll('.filters button'));
+  var cards=[].slice.call(document.querySelectorAll('.board .card'));
+  fbtns.forEach(function(b){b.addEventListener('click',function(){
+    var f=b.dataset.f;
+    fbtns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    var n=0;
+    cards.forEach(function(c){
+      var show=f==='all'||c.dataset.cat.split(' ').indexOf(f)>-1;
+      c.hidden=!show;
+      c.classList.remove('pop');
+      if(show){c.style.setProperty('--i',n++);void c.offsetWidth;c.classList.add('pop')}
+    });
+  })});
+  cards.forEach(function(c,i){c.style.setProperty('--i',i)});
+
+  /* ---------- card click -> popup with the details ---------- */
+  var pop=document.getElementById('projPop');
+  if(pop){
+    var popMeta=document.getElementById('popMeta'),popTitle=document.getElementById('popTitle'),popRow=document.getElementById('popRow'),popBody=document.getElementById('popBody'),lastCard=null;
+    cards.forEach(function(c){
+      var det=c.querySelector('details');
+      if(!det)return;
+      c.tabIndex=0;c.setAttribute('role','button');
+      c.setAttribute('aria-label',c.querySelector('h3').textContent+' 자세히 보기');
+      var more=document.createElement('p');more.className='card-more';more.textContent='자세히 보기';
+      c.querySelector('.card-body').appendChild(more);
+      function open(){
+        lastCard=c;
+        popMeta.innerHTML=c.querySelector('.card-meta').innerHTML;
+        popTitle.textContent=c.querySelector('h3').textContent;
+        popRow.innerHTML='';
+        var row=c.querySelector('.card-row')||c.querySelector('.result,.tags,.role');
+        var res=c.querySelector('.card-body > .result');
+        if(res&&row!==res)popRow.appendChild(res.cloneNode(true));
+        if(row){
+          var copy=row.cloneNode(true);
+          copy.querySelectorAll('.site-link').forEach(function(l){
+            // keep site buttons working inside the popup
+            var orig=row.querySelector('.site-link');
+            l.addEventListener('click',function(ev){ev.stopPropagation();pop.close();orig.click()});
+          });
+          popRow.appendChild(copy);
+        }
+        popBody.innerHTML='';
+        [].slice.call(det.children).forEach(function(ch){if(ch.tagName!=='SUMMARY')popBody.appendChild(ch.cloneNode(true))});
+        if(pop.showModal)pop.showModal();else pop.setAttribute('open','');
+      }
+      c.addEventListener('click',function(e){if(e.target.closest('.site-link'))return;open()});
+      c.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();open()}});
+    });
+    pop.addEventListener('click',function(e){if(e.target===pop||e.target.closest('[data-close]'))pop.close()});
+    pop.addEventListener('close',function(){if(lastCard)lastCard.focus({preventScroll:true})});
+  }
+
+  /* ---------- views: home first, others only via the menu ---------- */
+  var views=[].slice.call(document.querySelectorAll('[data-view]'));
+  var ids=views.map(function(v){return v.dataset.view});
+  var names={home:'Home',about:'About Me',project:'Project',contact:'Contact'};
+  var navLinks=[].slice.call(document.querySelectorAll('.top nav a'));
+
+  views.forEach(function(v,i){
+    if(v.dataset.view==='home')return;
+    var prev=ids[i-1], next=ids[i+1]||'home';
+    var nav=document.createElement('nav');nav.className='pager';nav.setAttribute('aria-label','이전·다음');
+    if(prev&&prev!=='home')nav.innerHTML+='<a class="prev" href="#'+prev+'"><span class="lbl">← 이전</span><b>'+names[prev]+'</b></a>';
+    nav.innerHTML+='<a class="next" href="#'+next+'"><span class="lbl">'+(next==='home'?'처음으로 →':'다음 →')+'</span><b>'+names[next]+'</b></a>';
+    v.appendChild(nav);
+  });
+
+  /* page transition: a curtain rises with the next page's name, then lifts away */
+  var curtain=document.createElement('div');curtain.className='curtain';curtain.setAttribute('aria-hidden','true');
+  curtain.innerHTML='<span class="curtain-idx"></span><span class="curtain-label"></span>';
+  document.body.appendChild(curtain);
+  var current=null, busy=false, pending=null;
+
+  function targetId(){var id=location.hash.slice(1);return ids.indexOf(id)<0?'home':id}
+
+  function route(){
+    var id=targetId();
+    if(current===null||reduce){show(id);return}
+    if(id===current)return;
+    if(busy){pending=id;return}
+    busy=true;
+    var num=ids.indexOf(id);
+    curtain.querySelector('.curtain-idx').textContent=id==='home'?'00':('0'+num);
+    curtain.querySelector('.curtain-label').textContent=id==='home'?'Main':names[id];
+    curtain.classList.remove('out');void curtain.offsetWidth;curtain.classList.add('in');
+    setTimeout(function(){
+      show(id);
+      curtain.classList.remove('in');curtain.classList.add('out');
+      setTimeout(function(){
+        curtain.classList.remove('out');busy=false;
+        if(pending&&pending!==current){var p=pending;pending=null;if(targetId()===p)route()}else pending=null;
+      },650);
+    },620);
+  }
+
+  function show(id){
+    current=id;
+    views.forEach(function(v){v.classList.toggle('active',v.dataset.view===id)});
+    document.body.classList.toggle('on-home',id==='home');
+    if(id!=='home')root.classList.remove('intro');
+    if(id==='about'&&tabs[curTab])requestAnimationFrame(function(){movePill(tabs[curTab])});
+    navLinks.forEach(function(a){
+      var on=a.getAttribute('href')==='#'+id;
+      a.classList.toggle('on',on);
+      if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    document.title=(id==='home'?'송채은 | Portfolio':names[id]+' | 송채은 Portfolio');
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+  }
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  window.addEventListener('hashchange',route);
+  route();
+  window.addEventListener('load',function(){window.scrollTo({top:0,left:0,behavior:'instant'})});
+
+  /* ---------- header border + TOP button ---------- */
+  var bar=document.getElementById('topbar'), top=document.getElementById('toTop');
+  function onScroll(){
+    var y=window.scrollY;
+    bar.classList.toggle('scrolled',y>8);
+    top.classList.toggle('show',y>600);
+  }
+  var raf;window.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(onScroll)},{passive:true});
+  onScroll();
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+})();
