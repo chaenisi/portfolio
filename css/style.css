@@ -314,11 +314,12 @@ button.site-link{border:0;background:none;padding:0;cursor:pointer;font-family:i
 .gal-btn:hover{background:var(--line)}
 .gal-count{font-size:13px;color:var(--muted);min-width:44px;text-align:center}
 /* project popup */
-.pop{border:0;padding:0;background:transparent;color:var(--text);max-width:calc(100% - 32px);max-height:calc(100% - 48px)}
+.pop{border:0;padding:0;background:transparent;color:var(--text);width:min(560px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100% - 48px)}
 .pop::backdrop{background:rgba(10,10,10,.65);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.pop[open],.gallery[open]{position:fixed;inset:0;margin:auto;height:fit-content}
 .pop[open]{animation:popIn .3s cubic-bezier(.16,.84,.24,1)}
 @keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-.pop-box{position:relative;width:min(560px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px 30px 28px;display:flex;flex-direction:column;gap:10px}
+.pop-box{position:relative;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px 30px 28px;display:flex;flex-direction:column;gap:10px}
 .pop-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;border:0;background:var(--sunken);color:var(--ink);cursor:pointer;font-size:13px}
 .pop-close:hover{background:var(--line)}
 .pop-box:focus{outline:none}
