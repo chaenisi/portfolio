@@ -112,16 +112,41 @@
     });
   });
 
-  /* ---------- test-account dialog shown before leaving for a project site ---------- */
-  document.querySelectorAll('[data-account]').forEach(function(b){
-    var d=document.getElementById(b.dataset.account);
-    if(!d)return;
-    b.addEventListener('click',function(){if(d.showModal)d.showModal();else d.setAttribute('open','')});
-    d.addEventListener('click',function(e){if(e.target===d||e.target.hasAttribute('data-close'))d.close()});
-    var go=d.querySelector('.acct-go');
-    if(go)go.addEventListener('click',function(){setTimeout(function(){d.close()},50)});
-    d.addEventListener('close',function(){b.focus({preventScroll:true})});
-  });
+  /* ---------- project image viewer ---------- */
+  var gal=document.getElementById('gallery');
+  if(gal){
+    var gImg=document.getElementById('galImg'),gTitle=document.getElementById('galTitle'),gCount=document.getElementById('galCount'),gNav=document.getElementById('galNav'),gList=[],gAt=0,gFrom=null;
+    function gShow(i){
+      gAt=(i+gList.length)%gList.length;
+      gImg.src=gList[gAt];
+      gImg.alt=gTitle.textContent+' 이미지 '+(gAt+1);
+      gCount.textContent=(gAt+1)+' / '+gList.length;
+    }
+    document.querySelectorAll('[data-images]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var list=b.dataset.images.split(',').map(function(s){return s.trim()}).filter(Boolean);
+        if(!list.length){
+          if(toast){toast.textContent='이미지를 준비 중입니다.';toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show')},2600)}
+          return;
+        }
+        gList=list;gFrom=b;
+        var card=b.closest('.card');
+        gTitle.textContent=card?card.querySelector('h3').textContent:'';
+        gNav.hidden=list.length<2;
+        gShow(0);
+        if(gal.showModal)gal.showModal();else gal.setAttribute('open','');
+      });
+    });
+    document.getElementById('galPrev').addEventListener('click',function(){gShow(gAt-1)});
+    document.getElementById('galNext').addEventListener('click',function(){gShow(gAt+1)});
+    gal.addEventListener('keydown',function(e){
+      if(gList.length<2)return;
+      if(e.key==='ArrowLeft')gShow(gAt-1);
+      if(e.key==='ArrowRight')gShow(gAt+1);
+    });
+    gal.addEventListener('click',function(e){if(e.target===gal||e.target.closest('[data-close]'))gal.close()});
+    gal.addEventListener('close',function(){if(gFrom)gFrom.focus({preventScroll:true})});
+  }
 
   /* ---------- Project board: filter + expand all ---------- */
   var fbtns=[].slice.call(document.querySelectorAll('.filters button'));

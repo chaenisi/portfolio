@@ -213,9 +213,9 @@ section > header p{font-size:14px;color:var(--muted);line-height:1.5}
 .review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .review{background:var(--surface);border-radius:10px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:6px;min-height:240px}
 .review .qmark{font-size:56px;font-weight:800;line-height:.8;height:30px;color:var(--ink);letter-spacing:-.05em}
-.review blockquote{font-size:15.5px;line-height:1.7;color:var(--ink);letter-spacing:-.015em;flex:1}
+.review blockquote{font-size:15.5px;line-height:1.7;color:var(--ink);letter-spacing:-.015em;flex:1;text-wrap:pretty}
 .review blockquote b{font-weight:700}
-.review blockquote small{font-size:.75em;color:var(--muted)}
+.review blockquote small{font-size:.75em;color:var(--muted);white-space:nowrap}
 .review figcaption{font-size:13px;color:var(--muted);padding-top:14px}
 
 /* sub-tabs: segmented control with a sliding pill */
@@ -301,24 +301,18 @@ section > header p{font-size:14px;color:var(--muted);line-height:1.5}
 .site-link:hover{color:var(--ink);text-decoration-color:var(--ink)}
 .site-link:hover span{transform:translate(2px,-2px)}
 button.site-link{border:0;background:none;padding:0;cursor:pointer;font-family:inherit}
-.acct{border:0;padding:0;background:transparent;color:var(--text);max-width:calc(100% - 32px)}
-.acct::backdrop{background:rgba(10,10,10,.65);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.acct[open]{animation:viewin .25s ease-out}
-.acct-box{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px;display:flex;flex-direction:column;gap:10px}
-.acct-eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-.acct h2{font-size:19px;font-weight:700;letter-spacing:-.025em;line-height:1.4;color:var(--ink)}
-.acct-desc{font-size:14px;color:var(--muted)}
-.acct-list{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;margin-top:6px;border-top:1px solid var(--line)}
-.acct-list dt,.acct-list dd{padding-block:12px;border-bottom:1px solid var(--line)}
-.acct-list dt{font-size:14px;color:var(--muted)}
-.acct-list dd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.acct-list code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:16px;font-weight:600;color:var(--ink);user-select:all}
-.acct-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
-.acct-cancel,.acct-go{font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.acct-cancel{border:1px solid var(--line);background:none;color:var(--muted)}
-.acct-cancel:hover{color:var(--ink);border-color:var(--muted)}
-.acct-go{background:var(--chip-bg);color:var(--chip-fg);border:0}
-.acct-go:hover{background:var(--chip-hover)}
+.gallery{border:0;padding:0;background:transparent;color:var(--text);max-width:calc(100% - 32px);max-height:calc(100% - 32px)}
+.gallery::backdrop{background:rgba(10,10,10,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.gallery[open]{animation:popIn .3s cubic-bezier(.16,.84,.24,1)}
+.gal-box{position:relative;width:min(1000px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px}
+.gal-title{font-size:17px;font-weight:700;letter-spacing:-.025em;line-height:1.4;color:var(--ink);padding-right:48px}
+.gal-stage{aspect-ratio:16/9;width:min(100%,calc((100vh - 170px) * 16 / 9));margin-inline:auto;display:flex;align-items:center;justify-content:center;background:var(--sunken);border-radius:10px;overflow:hidden}
+.gal-stage img{display:block;width:100%;height:100%;object-fit:contain}
+.gal-nav{display:flex;align-items:center;justify-content:center;gap:16px}
+.gal-nav[hidden]{display:none}
+.gal-btn{width:36px;height:36px;border-radius:50%;border:0;background:var(--sunken);color:var(--ink);cursor:pointer;font-size:20px;line-height:1}
+.gal-btn:hover{background:var(--line)}
+.gal-count{font-size:13px;color:var(--muted);min-width:44px;text-align:center}
 /* project popup */
 .pop{border:0;padding:0;background:transparent;color:var(--text);max-width:calc(100% - 32px);max-height:calc(100% - 48px)}
 .pop::backdrop{background:rgba(10,10,10,.65);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
