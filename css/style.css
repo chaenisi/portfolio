@@ -284,7 +284,7 @@ section > header p{font-size:14px;color:var(--muted);line-height:1.5}
 .card-body{position:relative;display:flex;flex-direction:column;gap:6px;flex:1}
 .card-meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .card h3{font-size:18px;font-weight:700;letter-spacing:-.025em;line-height:1.45}
-.card .result{font-size:14px;font-weight:400;color:var(--ink)}
+.card .result{font-size:14px;font-weight:400;color:var(--muted)}
 .card .result::before{content:"●";font-size:7px;vertical-align:3px;margin-right:6px}
 .card .role,.card .tags{font-size:14px;color:var(--muted)}
 .card .tags{display:flex;gap:10px;flex-wrap:wrap}
@@ -327,7 +327,7 @@ button.site-link{border:0;background:none;padding:0;cursor:pointer;font-family:i
 .pop h2{font-size:clamp(20px,2.4vw,24px);font-weight:800;letter-spacing:-.035em;line-height:1.35;color:var(--ink);padding-right:44px}
 .pop-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .pop-row:empty{display:none}
-.pop-row .result{font-size:14.5px;font-weight:400;color:var(--ink)}
+.pop-row .result{font-size:14px;font-weight:400;color:var(--muted)}
 .pop-row .result::before{content:"●";font-size:7px;vertical-align:3px;margin-right:6px}
 .pop-row .tags,.pop-row .role{font-size:14px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
 .pop-row .tags span::before{content:"#";color:var(--faint)}
